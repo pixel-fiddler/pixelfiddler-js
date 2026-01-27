@@ -36,7 +36,7 @@
     "@pixelfiddler/core": "workspace:*"
   },
   "peerDependencies": {
-    "react": ">=18.0.0"
+    "react": ">=18.2.0"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.2",
