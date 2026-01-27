@@ -8,7 +8,7 @@ type ObjectValue<T> = T[keyof T];
 /**
  * Resize mode for image transformations
  */
-export type ResizeMode = 'FILL' | 'FIT' | 'PAD' | 'FORCE' | 'COVER';
+export type ResizeMode = 'FILL' | 'FIT' | 'PAD'
 
 /**
  * Output image format - null or empty means AUTO

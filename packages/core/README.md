@@ -127,7 +127,7 @@ createResponsiveAttributes('/photo.jpg', 'https://cdn.example.com', {
   width: 800,           // Target width (px)
   height: 600,          // Target height (px)
   dpr: 2,               // Device pixel ratio (1-4)
-  mode: 'FIT',          // 'FILL' | 'FIT' | 'PAD' | 'FORCE' | 'COVER'
+  mode: 'FIT',          // 'FILL' | 'FIT' | 'PAD'
   background: '#ffffff' // Background color for PAD mode
 }
 ```
