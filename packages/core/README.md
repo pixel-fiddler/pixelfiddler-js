@@ -19,7 +19,7 @@ import { buildTransformationUrl, buildQueryParams } from '@pixelfiddler/core';
 
 // Build a complete transformation URL
 const url = buildTransformationUrl(
-  { baseUrl: 'https://cdn.pixelfiddler.com/images/photo.jpg' },
+  { baseUrl: 'https://example-media.com/images/photo.jpg' },
   {
     width: 800,
     height: 600,
@@ -27,7 +27,7 @@ const url = buildTransformationUrl(
     quality: 85,
   }
 );
-// => 'https://cdn.pixelfiddler.com/images/photo.jpg?w=800&h=600&f=webp&q=85'
+// => 'https://example-media.com/images/photo.jpg?w=800&h=600&f=webp&q=85'
 
 // Or just get the query string
 const params = buildQueryParams({
@@ -77,8 +77,8 @@ Converts transformation options to a URL-encoded query string.
 
 ```typescript
 {
-  format: 'webp',       // 'jpeg' | 'png' | 'webp' | 'avif' | 'gif' | 'auto'
-  quality: 85,          // 1-100
+  format: 'webp',       // 'jpg' | 'png' | 'webp' | 'avif' | 'gif' | 'auto'
+  quality: 80,          // 1-100
   stripMetadata: true   // Remove EXIF data
 }
 ```

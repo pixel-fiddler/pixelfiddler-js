@@ -1,3 +1,5 @@
+import { NameMode } from './url-builder';
+
 /**
  * Helper type to extract values from const objects
  */
@@ -11,21 +13,22 @@ export type ResizeMode = 'FILL' | 'FIT' | 'PAD' | 'FORCE' | 'COVER';
 /**
  * Output image format - null or empty means AUTO
  */
-export type ImageFormat = 'jpeg' | 'png' | 'webp' | 'avif' | 'gif'
+export type ImageFormat = 'JPG' | 'PNG' | 'WEBP' | 'AVIF' | 'GIF'
 
 /**
  * Position for text overlays and watermarks
  */
 export type Position =
     | 'TOP_LEFT'
-    | 'TOP_CENTER'
     | 'TOP_RIGHT'
-    | 'CENTER_LEFT'
+    | 'LEFT'
+    | 'RIGHT'
+    | 'BOTTOM'
+    | 'TOP'
     | 'CENTER'
-    | 'CENTER_RIGHT'
     | 'BOTTOM_LEFT'
-    | 'BOTTOM_CENTER'
-    | 'BOTTOM_RIGHT';
+    | 'BOTTOM_RIGHT'
+    | 'AUTO'
 
 /**
  * Crop focus type
@@ -156,34 +159,58 @@ export interface CropFocusPosition {
 }
 
 /**
- * Crop focus options
+ * Specified focus - manual position
  */
-export interface CropFocusOptions {
-    /** Focus type - SPECIFIED (manual position) or AUTO (strategy-based) */
-    type?: CropFocus;
-    /** Manual focus position when type is SPECIFIED */
-    position?: CropFocusPosition;
-    /** Auto focus strategy when type is AUTO */
+export interface SpecifiedCropFocus {
+    type: typeof CROP_FOCUS.SPECIFIED;
+    position: CropFocusPosition;
+}
+
+/**
+ * Auto focus - strategy-based
+ */
+export interface AutoCropFocus {
+    type: typeof CROP_FOCUS.AUTO;
     strategy?: CropFocusStrategy;
 }
 
 /**
- * Crop options
+ * Crop focus options - discriminated union
  */
-export interface CropOptions {
-    /** Crop type - SIMPLE or OBJECT */
-    type?: CropType;
-    /** Object type for OBJECT crop type */
-    objectType?: CropObjectType;
-    /** Focus options */
-    focus?: CropFocusOptions;
+export type CropFocusOptions = SpecifiedCropFocus | AutoCropFocus;
+
+/**
+ * Object crop options - smart object detection
+ */
+export interface ObjectCropOptions {
+    type?: typeof CROP_TYPE.OBJECT;
     /** Crop width in pixels */
     width?: number;
     /** Crop height in pixels */
     height?: number;
+    /** Object type for smart cropping */
+    objectType?: CropObjectType;
+}
+
+/**
+ * Simple crop options - manual or strategy-based
+ */
+export interface SimpleCropOptions {
+    type: typeof CROP_TYPE.SIMPLE;
     /** Apply crop after resize */
     afterResize?: boolean;
+    /** Crop width in pixels */
+    width?: number;
+    /** Crop height in pixels */
+    height?: number;
+    /** Focus options */
+    focus: CropFocusOptions;
 }
+
+/**
+ * Crop options - discriminated union
+ */
+export type CropOptions = ObjectCropOptions | SimpleCropOptions;
 
 /**
  * Text overlay options
@@ -254,8 +281,8 @@ export interface TransformationOptions
 export interface PixelFiddlerConfig {
     /** Base URL for the CDN (defaults to https://cdn.pixel-fiddler.com) */
     baseUrl?: string;
-    /** Secret key for URL signing */
-    signatureKey?: string;
+    /** Max DPR that you want responsive srcSet to support, defaults to 2 */
+    maxDpr?: number
 }
 
 /**
@@ -266,14 +293,9 @@ export interface UrlBuilderConfig extends PixelFiddlerConfig {
     baseUrl: string;
 }
 
-/**
- * Mapping of transformation options to query parameter names
- */
-export interface QueryParameterMapping {
-    /** Full parameter name */
-    name: string;
-    /** Short alias */
-    alias?: string;
+export type BuildTransformationConfig = {
+    src: string,
+    transformations?: TransformationOptions
+    baseUrl?: string,
+    mode?: NameMode
 }
-
-

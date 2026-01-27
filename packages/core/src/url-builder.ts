@@ -1,5 +1,5 @@
-import { TransformationOptions, UrlBuilderConfig } from './types';
-import { getNestedValue, removeTrailingSlash } from './utils';
+import { BuildTransformationConfig, TransformationOptions } from './types';
+import { getFinalUrl, getNestedValue } from './utils';
 import { PARAMS } from './config';
 
 /**
@@ -7,7 +7,7 @@ import { PARAMS } from './config';
  * - `'short'` - Use abbreviated aliases (e.g., `w`, `h`, `q`)
  * - `'long'` - Use full parameter names (e.g., `width`, `height`, `quality`)
  */
-type NameMode = 'short' | 'long';
+export type NameMode = 'short' | 'long';
 
 /**
  * Converts transformation options into a URL-encoded query string.
@@ -35,7 +35,7 @@ type NameMode = 'short' | 'long';
  * // => 'bo.w=2&bo.c=ff0000'
  * ```
  */
-export const buildQueryParams = (
+export const buildTransformationQueryParams = (
     options: TransformationOptions,
     mode: NameMode = 'short'
 ): string => {
@@ -70,18 +70,19 @@ export const buildQueryParams = (
  * transformation options. Handles the special `original` flag which returns
  * the unmodified source image.
  *
+ * @param src - Absolute or relative path to your image
  * @param config - Configuration containing the base URL for the image
- * @param options - The transformation options to apply
+ * @param transformations - The transformation options to apply
  * @param mode - Whether to use short aliases or long parameter names (default: `'short'`)
  * @returns The complete URL string with query parameters
  *
  * @example
  * ```ts
- * const config = { baseUrl: 'https://cdn.example.com/images/photo.jpg' };
+ * const config = { baseUrl: 'https://example.com/images/photo.jpg' };
  *
  * // Basic resize
  * buildTransformationUrl(config, { width: 400, height: 300 });
- * // => 'https://cdn.example.com/images/photo.jpg?w=400&h=300'
+ * // => 'https://example.com/images/photo.jpg?w=400&h=300'
  *
  * // Multiple transformations
  * buildTransformationUrl(config, {
@@ -90,28 +91,27 @@ export const buildQueryParams = (
  *   quality: 85,
  *   blur: 5
  * });
- * // => 'https://cdn.example.com/images/photo.jpg?w=800&f=webp&q=85&bl=5'
+ * // => 'https://example.com/images/photo.jpg?w=800&f=webp&q=85&bl=5'
  *
  * // Request original image (no transformations)
  * buildTransformationUrl(config, { original: true });
- * // => 'https://cdn.example.com/images/photo.jpg?original'
+ * // => 'https://example.com/images/photo.jpg?original'
  *
  * // Using long parameter names
  * buildTransformationUrl(config, { width: 400 }, 'long');
- * // => 'https://cdn.example.com/images/photo.jpg?width=400'
+ * // => 'https://example.com/images/photo.jpg?width=400'
  * ```
  */
 export const buildTransformationUrl = (
-    config: UrlBuilderConfig,
-    options: TransformationOptions,
-    mode: NameMode = 'short'
+    {src, transformations = {}, baseUrl, mode = 'short'}: BuildTransformationConfig
 ) => {
-    if (options.original) {
-        return `${config.baseUrl}?original`;
+    const url = getFinalUrl(src, baseUrl)
+
+    if (transformations.original) {
+        return `${url}?original`;
     }
 
-    const query = buildQueryParams(options, mode);
+    const query = buildTransformationQueryParams(transformations, mode);
 
-    const baseUrl = removeTrailingSlash(config.baseUrl)
-    return `${baseUrl}?${query}`;
+    return `${url}?${query}`;
 };

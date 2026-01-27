@@ -1,29 +1,22 @@
-import { describe, it, expect } from 'vitest';
-import {
-    buildQueryParams,
-    buildTransformationUrl,
-} from '../src/url-builder';
-import { TransformationOptions, UrlBuilderConfig } from '../src';
+import { describe, expect, it } from 'vitest';
+import { buildTransformationQueryParams, buildTransformationUrl, TransformationOptions, } from '../src';
+import { CROP_FOCUS } from '../src/types';
 
-const BASE: UrlBuilderConfig = {
-    baseUrl: 'https://example.com/image',
-};
+const TEST_PATH = '/source/example.jpg'
 
-const BASE_WITH_SLASH: UrlBuilderConfig = {
-    baseUrl: 'https://example.com/image/',
-};
+const BASE_URL = 'https://example.com'
 
-const HTTP_BASE: UrlBuilderConfig = {
-    baseUrl: 'http://example.com/image',
-};
+const BASE_URL_WITH_SLASH = "https://example.com/"
 
-describe('buildQueryParams – basic behavior', () => {
+const HTTP_BASE = "http://example.com";
+
+describe('buildTransformationQueryParams – basic behavior', () => {
     it('returns empty string when no options are provided', () => {
-        expect(buildQueryParams({})).toBe('');
+        expect(buildTransformationQueryParams({})).toBe('');
     });
 
     it('uses aliases by default', () => {
-        const params = buildQueryParams({
+        const params = buildTransformationQueryParams({
             width: 300,
             height: 200,
         });
@@ -32,8 +25,8 @@ describe('buildQueryParams – basic behavior', () => {
     });
 
     it('uses long names when mode=long', () => {
-        const params = buildQueryParams(
-            { width: 300, height: 200 },
+        const params = buildTransformationQueryParams(
+            {width: 300, height: 200},
             'long'
         );
 
@@ -41,7 +34,7 @@ describe('buildQueryParams – basic behavior', () => {
     });
 
     it('skips undefined and null values', () => {
-        const params = buildQueryParams({
+        const params = buildTransformationQueryParams({
             width: 100,
             height: undefined,
             format: undefined,
@@ -51,9 +44,9 @@ describe('buildQueryParams – basic behavior', () => {
     });
 });
 
-describe('buildQueryParams – normalization', () => {
+describe('buildTransformationQueryParams – normalization', () => {
     it('strips # from background color', () => {
-        const params = buildQueryParams({
+        const params = buildTransformationQueryParams({
             background: '#ff00ff',
         });
 
@@ -62,7 +55,7 @@ describe('buildQueryParams – normalization', () => {
 
     it('leaves non-string background values untouched', () => {
         // defensive runtime behavior
-        const params = buildQueryParams({
+        const params = buildTransformationQueryParams({
             background: 123 as any,
         });
 
@@ -70,25 +63,25 @@ describe('buildQueryParams – normalization', () => {
     });
 });
 
-describe('buildQueryParams – resize & format options', () => {
+describe('buildTransformationQueryParams – resize & format options', () => {
     it('handles resize and format options', () => {
-        const params = buildQueryParams({
+        const params = buildTransformationQueryParams({
             width: 400,
             height: 300,
             dpr: 2,
             mode: 'FIT',
-            format: 'webp',
+            format: "WEBP",
             quality: 75,
             stripMetadata: true,
         });
 
-        expect(params).toBe('w=400&h=300&dpr=2&rm=FIT&f=webp&q=75&st=true');
+        expect(params).toBe('w=400&h=300&dpr=2&rm=FIT&f=WEBP&q=75&st=true');
     });
 });
 
-describe('buildQueryParams – effects', () => {
+describe('buildTransformationQueryParams – effects', () => {
     it('handles all effect options', () => {
-        const params = buildQueryParams({
+        const params = buildTransformationQueryParams({
             blur: 5,
             brightness: 10,
             contrast: 20,
@@ -104,9 +97,9 @@ describe('buildQueryParams – effects', () => {
     });
 });
 
-describe('buildQueryParams – border options', () => {
+describe('buildTransformationQueryParams – border options', () => {
     it('handles border options', () => {
-        const params = buildQueryParams({
+        const params = buildTransformationQueryParams({
             border: {
                 width: 3,
                 color: '#000000',
@@ -118,13 +111,14 @@ describe('buildQueryParams – border options', () => {
     });
 });
 
-describe('buildQueryParams – crop options', () => {
+describe('buildTransformationQueryParams – crop options', () => {
     it('handles crop options with focus position', () => {
-        const params = buildQueryParams({
+        const params = buildTransformationQueryParams({
             crop: {
                 width: 200,
                 height: 150,
                 focus: {
+                    type: CROP_FOCUS.SPECIFIED,
                     position: {
                         x: 10,
                         y: 20,
@@ -138,7 +132,7 @@ describe('buildQueryParams – crop options', () => {
     });
 
     it('handles crop type and objectType', () => {
-        const params = buildQueryParams({
+        const params = buildTransformationQueryParams({
             crop: {
                 type: 'OBJECT',
                 objectType: 'FACE',
@@ -151,9 +145,9 @@ describe('buildQueryParams – crop options', () => {
     });
 });
 
-describe('buildQueryParams – text options', () => {
+describe('buildTransformationQueryParams – text options', () => {
     it('handles text options', () => {
-        const params = buildQueryParams({
+        const params = buildTransformationQueryParams({
             text: {
                 text: 'Hello',
                 color: 'ff0000',
@@ -169,9 +163,9 @@ describe('buildQueryParams – text options', () => {
     });
 });
 
-describe('buildQueryParams – watermark options', () => {
+describe('buildTransformationQueryParams – watermark options', () => {
     it('handles watermark options', () => {
-        const params = buildQueryParams({
+        const params = buildTransformationQueryParams({
             watermark: {
                 name: 'logo',
                 opacity: 60,
@@ -188,73 +182,118 @@ describe('buildQueryParams – watermark options', () => {
 
 describe('buildTransformationUrl – baseUrl handling', () => {
     it('works with https baseUrl', () => {
-        const url = buildTransformationUrl(BASE, { width: 100 });
+        const url = buildTransformationUrl({src: TEST_PATH, baseUrl: BASE_URL, transformations: {width: 100}});
 
-        expect(url).toBe('https://example.com/image?w=100');
+        expect(url).toBe('https://example.com/source/example.jpg?w=100');
     });
 
     it('works with http baseUrl', () => {
-        const url = buildTransformationUrl(HTTP_BASE, { width: 100 });
+        const url = buildTransformationUrl({src: TEST_PATH, baseUrl: HTTP_BASE, transformations: {width: 100}});
 
-        expect(url).toBe('http://example.com/image?w=100');
+        expect(url).toBe('http://example.com/source/example.jpg?w=100');
     });
 
     it('removes trailing slash from baseUrl', () => {
-        const url = buildTransformationUrl(BASE_WITH_SLASH, { width: 100 });
+        const url = buildTransformationUrl({src: TEST_PATH, baseUrl: BASE_URL_WITH_SLASH,  transformations: {width: 100}});
 
-        expect(url).toBe('https://example.com/image?w=100');
+        expect(url).toBe('https://example.com/source/example.jpg?w=100');
+    });
+
+    it('strips existing query params from path', () => {
+        const PATH_WITH_QUERY = `${TEST_PATH}?w=500&q=80`
+        const url = buildTransformationUrl({src: PATH_WITH_QUERY, baseUrl: BASE_URL, transformations: {width: 200}});
+
+        expect(url).toBe('https://example.com/source/example.jpg?w=200');
+        expect(url).not.toContain('?w=500');
+        expect(url).not.toContain('q=80');
+    });
+
+    it('handles path with leading slash', () => {
+        const url = buildTransformationUrl({src: '/source/example.jpg', baseUrl: BASE_URL, transformations: {width: 100}});
+
+        expect(url).toBe('https://example.com/source/example.jpg?w=100');
+    });
+
+    it('handles path without leading slash', () => {
+        const url = buildTransformationUrl({src: 'source/example.jpg', baseUrl: BASE_URL, transformations: {width: 100}});
+
+        expect(url).toBe('https://example.com/source/example.jpg?w=100');
+    });
+
+    it('handles baseUrl with trailing slash and path without leading slash', () => {
+        const url = buildTransformationUrl({src: 'source/example.jpg', baseUrl: BASE_URL_WITH_SLASH, transformations: {width: 100}});
+
+        expect(url).toBe('https://example.com/source/example.jpg?w=100');
+    });
+
+    it('handles absolute URL (ignores baseUrl)', () => {
+        const url = buildTransformationUrl({src: 'https://cdn.other.com/images/photo.jpg', baseUrl: BASE_URL, transformations: {width: 100}});
+
+        expect(url).toBe('https://cdn.other.com/images/photo.jpg?w=100');
+    });
+
+    it('handles absolute http URL', () => {
+        const url = buildTransformationUrl({src: 'http://cdn.other.com/photo.jpg', baseUrl: BASE_URL, transformations: {width: 100}});
+
+        expect(url).toBe('http://cdn.other.com/photo.jpg?w=100');
+    });
+
+    it('strips query params from absolute URL', () => {
+        const url = buildTransformationUrl({src: 'https://cdn.other.com/photo.jpg?old=param', baseUrl: BASE_URL, transformations: {width: 100}});
+
+        expect(url).toBe('https://cdn.other.com/photo.jpg?w=100');
     });
 });
 
 describe('buildTransformationUrl – original flag', () => {
     it('returns original URL and ignores other options', () => {
-        const url = buildTransformationUrl(BASE, {
+        const url = buildTransformationUrl({src: TEST_PATH, baseUrl: BASE_URL, transformations: {
             original: true,
             width: 500,
             blur: 10,
-        });
+        }});
 
-        expect(url).toBe('https://example.com/image?original');
+        expect(url).toBe('https://example.com/source/example.jpg?original');
     });
 });
 
 describe('buildTransformationUrl – URL encoding', () => {
     it('encodes text values using URLSearchParams', () => {
-        const url = buildTransformationUrl(BASE, {
+        const url = buildTransformationUrl({src: TEST_PATH, baseUrl: BASE_URL,  transformations: {
             text: {
                 text: 'Hello world!',
             },
-        });
+        }});
 
         // URLSearchParams encodes space as + and ! as %21
         expect(url).toBe(
-            'https://example.com/image?tx=Hello+world%21'
+            'https://example.com/source/example.jpg?tx=Hello+world%21'
         );
     });
 
     it('encodes special characters', () => {
-        const url = buildTransformationUrl(BASE, {
+        const url = buildTransformationUrl({src: TEST_PATH, baseUrl: BASE_URL, transformations: {
             text: {
                 text: '50% off & more',
             },
-        });
+        }});
 
         expect(url).toBe(
-            'https://example.com/image?tx=50%25+off+%26+more'
+            'https://example.com/source/example.jpg?tx=50%25+off+%26+more'
         );
     });
 });
 
 describe('buildTransformationUrl – FULL COVERAGE (all params)', () => {
     it('builds a URL with all transformation options present', () => {
-        const options: TransformationOptions = {
+        const transformations: TransformationOptions = {
             width: 800,
             height: 600,
             dpr: 2,
             mode: 'FILL',
             background: '#ffffff',
 
-            format: 'jpeg',
+            format: 'JPG',
             quality: 85,
             stripMetadata: true,
 
@@ -278,6 +317,7 @@ describe('buildTransformationUrl – FULL COVERAGE (all params)', () => {
                 width: 400,
                 height: 300,
                 focus: {
+                    type: CROP_FOCUS.SPECIFIED,
                     position: {
                         x: 50,
                         y: 60,
@@ -306,12 +346,12 @@ describe('buildTransformationUrl – FULL COVERAGE (all params)', () => {
             },
         };
 
-        const url = buildTransformationUrl(BASE, options);
+        const url = buildTransformationUrl({src: TEST_PATH, baseUrl: BASE_URL, transformations});
 
         expect(url).toBe(
-            'https://example.com/image?' +
+            'https://example.com/source/example.jpg?' +
             'w=800&h=600&dpr=2&rm=FILL&bg=ffffff&' +
-            'f=jpeg&q=85&st=true&' +
+            'f=JPG&q=85&st=true&' +
             'bl=4&br=10&ct=20&gs=false&sa=30&sp=true&sh=40&ns=15&rt=180&' +
             'bo.w=2&bo.c=000000&bo.r=8&' +
             'cr.x=50&cr.y=60&cr.w=400&cr.h=300&cr.ar=true&' +

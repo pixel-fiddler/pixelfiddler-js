@@ -14,14 +14,30 @@ export type Drillable<T> =
         T extends object ? T :
             never;
 
+/**
+ * UnionKeys extracts all keys from a union type (not just common keys)
+ */
+type UnionKeys<T> = T extends T ? keyof T : never;
 
-export type Path<T> = {
-    [K in keyof T]-?:
+/**
+ * UnionPick picks a key from any member of a union that has that key
+ */
+type UnionPick<T, K extends UnionKeys<T>> = T extends T
+    ? K extends keyof T
+        ? T[K]
+        : never
+    : never;
+
+/**
+ * Path type that distributes over unions to capture all possible paths
+ */
+export type Path<T> = T extends T ? {
+    [K in UnionKeys<T>]-?:
     | [K]
-    | (Drillable<T[K]> extends never
+    | (Drillable<UnionPick<T, K>> extends never
     ? never
-    : [K, ...Path<Drillable<T[K]>>]);
-}[keyof T];
+    : [K, ...Path<Drillable<UnionPick<T, K>>>]);
+}[UnionKeys<T>] : never;
 
 export type PathValue<T, P extends readonly any[]> =
     P extends readonly [infer K, ...infer R]
