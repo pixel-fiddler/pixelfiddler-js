@@ -1,6 +1,6 @@
 {
   "name": "@pixelfiddler/react",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "React components for PixelFiddler image transformation SDK",
   "type": "module",
   "main": "./dist/index.cjs",

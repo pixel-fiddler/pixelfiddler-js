@@ -1,6 +1,6 @@
 {
   "name": "@pixelfiddler/core",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Core utilities for PixelFiddler image transformation SDK",
   "type": "module",
   "main": "./dist/index.cjs",
