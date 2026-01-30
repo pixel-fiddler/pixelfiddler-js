@@ -58,7 +58,7 @@ import { PixelFiddlerImage } from '@pixelfiddler/react';
 />
 ```
 
-### Next.js
+### Next.js 
 
 ```tsx
 import { PixelFiddlerImage } from '@pixelfiddler/next';
