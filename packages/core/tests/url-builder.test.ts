@@ -257,6 +257,34 @@ describe('buildTransformationUrl – original flag', () => {
     });
 });
 
+describe('buildTransformationUrl – alias', () => {
+    it('returns only alias in query when alias is provided', () => {
+        const url = buildTransformationUrl({src: TEST_PATH, baseUrl: BASE_URL, transformations: {alias: 'my-preset'}});
+
+        expect(url).toBe('https://example.com/source/example.jpg?a=my-preset');
+    });
+
+    it('ignores other transformations when alias is provided', () => {
+        const url = buildTransformationUrl({src: TEST_PATH, baseUrl: BASE_URL, transformations: {
+            alias: 'thumbnail',
+            width: 500,
+            height: 300,
+            quality: 80,
+            blur: 10,
+            format: 'WEBP',
+        }});
+
+        expect(url).toBe('https://example.com/source/example.jpg?a=thumbnail');
+    });
+
+    it('does not include alias param when alias is not provided', () => {
+        const url = buildTransformationUrl({src: TEST_PATH, baseUrl: BASE_URL, transformations: {width: 100}});
+
+        expect(url).not.toContain('a=');
+        expect(url).toBe('https://example.com/source/example.jpg?w=100');
+    });
+});
+
 describe('buildTransformationUrl – URL encoding', () => {
     it('encodes text values using URLSearchParams', () => {
         const url = buildTransformationUrl({src: TEST_PATH, baseUrl: BASE_URL,  transformations: {
