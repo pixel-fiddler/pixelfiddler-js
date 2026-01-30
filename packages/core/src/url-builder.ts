@@ -111,6 +111,10 @@ export const buildTransformationUrl = (
         return `${url}?original`;
     }
 
+    if(transformations?.alias) {
+        return `${url}?a=${transformations?.alias}`
+    }
+
     const query = buildTransformationQueryParams(transformations, mode);
 
     return `${url}?${query}`;

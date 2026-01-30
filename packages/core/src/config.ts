@@ -3,6 +3,7 @@ import { TransformationOptions } from './types';
 import { normalizeHex } from './utils';
 
 export const PARAMS = [
+    {path: ['alias'], long: 'alias', short: 'a'},
     {path: ['width'], long: 'width', short: 'w'},
     {path: ['height'], long: 'height', short: 'h'},
     {path: ['dpr'], long: 'dpr', short: 'dpr'},
